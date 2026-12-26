@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مولد هاشتاجات عربي وإنجليزي | Hashtag Generator</title>
+<meta name="description" content="مولد هاشتاجات مجاني من كلماتك المفتاحية بالعربية والإنجليزية لإنستجرام وتيك توك ويوتيوب، بدون هاشتاجات مضللة أو محظورة. Free Arabic and English hashtag generator from your keywords, no misleading or banned tags.">
+<meta name="keywords" content="مولد هاشتاجات, هاشتاجات انستجرام, هاشتاجات تيك توك, هاشتاجات عربية, hashtag generator, instagram hashtags, tiktok hashtags">
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#17202b;--muted:#5b6b7c;--accent:#0f766e;--accent2:#0b5a54;--line:#e3e8ef}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7}
+.wrap{max-width:860px;margin:0 auto;padding:24px 16px 48px}
+header{text-align:center;padding:20px 0 8px}h1{font-size:1.9rem;margin:.2em 0}.sub{color:var(--muted);margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-top:18px;box-shadow:0 4px 18px rgba(20,30,45,.05)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:640px){.grid{grid-template-columns:1fr}}
+label{display:block;font-weight:600;margin-bottom:4px}input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff}
+.hint{font-size:.85rem;color:var(--muted)}
+button.main{width:100%;margin-top:16px;padding:13px;border:0;border-radius:12px;background:var(--accent);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+button.main:hover{background:var(--accent2)}
+#out{width:100%;min-height:110px;margin-top:16px;background:#f0fdfa;border:1px solid #ccfbf1;border-radius:12px;padding:14px;font:inherit;line-height:2}
+.tags{margin-top:10px}.tag{display:inline-block;background:#f0fdfa;border:1px solid #99f6e4;color:var(--accent2);border-radius:999px;padding:3px 12px;margin:3px;font-size:.92rem}
+.note{background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:14px;margin-top:16px;font-size:.95rem}
+footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:24px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>مولد هاشتاجات</h1>
+<p class="sub">حوّل كلماتك المفتاحية لهاشتاجات نظيفة بالعربي والإنجليزي</p>
+</header>
+
+<section class="card">
+<label for="keywords">الكلمات المفتاحية (افصل بينها بفاصلة)</label>
+<input id="keywords" type="text" value="مونتاج بالموبايل, صناعة محتوى, video editing, content creator">
+<p class="hint">اكتب كلمات تصف محتواك فعلًا — الهاشتاج الصادق يوصل لجمهور مهتم بجد.</p>
+<div class="grid">
+<div>
+<label for="lang">اللغة</label>
+<select id="lang">
+<option value="both">عربي + English</option>
+<option value="ar">عربي فقط</option>
+<option value="en">English only</option>
+</select>
+</div>
+<div>
+<label for="count">عدد الهاشتاجات تقريبًا</label>
+<select id="count">
+<option value="10">10</option>
+<option value="15" selected>15</option>
+<option value="20">20</option>
+<option value="30">30</option>
+</select>
+</div>
+</div>
+<button class="main" id="gen" type="button">ولّد الهاشتاجات</button>
+<textarea id="out" readonly aria-live="polite"></textarea>
+<div class="tags" id="tags"></div>
+<button class="main" id="copy" type="button" style="background:#17202b">انسخ الكل</button>
+
+<div class="note">
+<strong>بدون سبام:</strong> الأداة لا تولّد هاشتاجات مضللة أو محظورة مثل متابعة-مقابل-متابعة أو هاشتاجات لا علاقة لها بالمحتوى، وتحذفها لو كتبتها بنفسك. الهاشتاجات وحدها لا تضمن الانتشار — جودة المحتوى وملاءمته للجمهور هي الأساس. راجع سياسة كل منصة لعدد الهاشتاجات المسموح.
+</div>
+</section>
+
+<footer>أداة مجانية لصناع المحتوى — كل شيء يتم داخل متصفحك بدون جمع بيانات.</footer>
+</div>
+
+<script>
+"use strict";
+// هاشتاجات مضللة/محظورة شائعة — تُحذف ولا تُولَّد أبدًا
+var BLOCKED = [
+  "follow4follow","followforfollow","f4f","like4like","likeforlike","l4l",
+  "followme","followback","gainfollowers","freefollowers","instafollow",
+  "متابعة_مقابل_متابعة","متابعه_مقابل_متابعه","لايك_مقابل_لايك","زيادة_متابعين"
+];
+// لواحق وصفية صادقة تُركَّب على كلمات المستخدم (وليست وعود انتشار)
+var SUFFIX_AR = ["", "_للمبتدئين", "_خطوة_بخطوة", "_بالعربي", "_نصائح", "_شرح"];
+var SUFFIX_EN = ["", "tips", "tutorial", "forbeginners", "howto", "guide"];
+var GENERIC_AR = ["#صناعة_محتوى", "#صانع_محتوى", "#تعلم_جديد", "#نصائح_عملية"];
+var GENERIC_EN = ["#contentcreator", "#learnontiktok", "#howto", "#tutorial"];
+
+function isArabic(s) { return /[\u0600-\u06FF]/.test(s); }
+
+function cleanKeyword(kw) {
+  // إزالة # والمسافات الزائدة وعلامات الترقيم، والمسافات تصبح _
+  return kw.trim().replace(/^#+/, "").replace(/[^\p{L}\p{N}\s_]/gu, "")
+           .replace(/\s+/g, "_").replace(/_+/g, "_").replace(/^_|_$/g, "");
+}
+
+function generateHashtags(keywordsRaw, lang, count) {
+  var keywords = keywordsRaw.split(/[,،\n]/).map(cleanKeyword).filter(Boolean);
+  var out = [];
+  var seen = {};
+  function push(tag) {
+    var key = tag.toLowerCase();
+    if (!tag || tag === "#" || seen[key]) return;
+    var bare = key.replace(/^#/, "");
+    // حظر الكلمة المحظورة نفسها وأي صيغة بلاحقة مشتقة منها
+    for (var i = 0; i < BLOCKED.length; i++) {
+      if (bare === BLOCKED[i] || bare.indexOf(BLOCKED[i]) === 0) return;
+    }
+    seen[key] = true;
+    out.push(tag);
+  }
+  keywords.forEach(function (kw) {
+    var ar = isArabic(kw);
+    if (ar && lang === "en") return;
+    if (!ar && lang === "ar") return;
+    var suffixes = ar ? SUFFIX_AR : SUFFIX_EN;
+    suffixes.forEach(function (suf) {
+      if (ar) push("#" + kw + suf);
+      else push("#" + kw.replace(/_/g, "") + suf);
+    });
+  });
+  // هاشتاجات عامة صادقة فقط لو احتجنا نكمل العدد
+  var generic = [];
+  if (lang !== "en") generic = generic.concat(GENERIC_AR);
+  if (lang !== "ar") generic = generic.concat(GENERIC_EN);
+  generic.forEach(function (g) { if (out.length < count) push(g); });
+  return out.slice(0, count);
+}
+
+function render() {
+  var tags = generateHashtags(
+    document.getElementById("keywords").value,
+    document.getElementById("lang").value,
+    parseInt(document.getElementById("count").value, 10) || 15
+  );
+  document.getElementById("out").value = tags.join(" ");
+  var box = document.getElementById("tags");
+  box.innerHTML = "";
+  tags.forEach(function (t) {
+    var s = document.createElement("span");
+    s.className = "tag";
+    s.textContent = t;
+    box.appendChild(s);
+  });
+}
+document.getElementById("gen").addEventListener("click", render);
+document.getElementById("copy").addEventListener("click", function () {
+  var btn = this;
+  var text = document.getElementById("out").value;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function () {
+      btn.textContent = "اتنسخ ✓";
+      setTimeout(function () { btn.textContent = "انسخ الكل"; }, 1500);
+    });
+  }
+});
+render();
+</script>
+</body>
+</html>
